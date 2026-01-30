@@ -36,7 +36,7 @@
 #' @return R Markdown table of all and grade 3+ adverse events by treatment arm
 #' @importFrom openxlsx createStyle createWorkbook addWorksheet writeData mergeCells addStyle setRowHeights setColWidths saveWorkbook
 #' @importFrom plyr join_all
-#' @importFrom dplyr select distinct mutate arrange summarise group_by filter if_any all_of across row_number n_distinct pull
+#' @importFrom dplyr select distinct mutate arrange group_by reframe filter if_any all_of across row_number n_distinct pull
 #' @importFrom stringr str_detect
 #' @export
 #' @examples
@@ -54,7 +54,7 @@
 #'   ae_attribVars=c("CTC_AE_ATTR_SCALE","CTC_AE_ATTR_SCALE_1"),
 #'   ae_attribVarsName=c("Drug 1","Drug 2"),
 #'   ae_attribVarText=c("Definite", "Probable", "Possible"),
-#'   numSubj=c(2,4,5,6))
+#'   numSubj=c(4,4,3,4))
 
 rm_ae_all_g3p <- function(comp=NULL,presDate,cutDate,boundDate=NULL,
                           subjID,subjID_ineligText=NULL,baseline_datasets,ae_dataset,
@@ -68,7 +68,7 @@ rm_ae_all_g3p <- function(comp=NULL,presDate,cutDate,boundDate=NULL,
   #-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#;
   
   #setwd(setwd);
-  options(dplyr.summarise.inform = FALSE)
+  options(dplyr.reframe.inform = FALSE)
   if (is.null(boundDate)) {
     boundDate <- "01JAN1990";
   }
@@ -103,7 +103,7 @@ rm_ae_all_g3p <- function(comp=NULL,presDate,cutDate,boundDate=NULL,
     dplyr::mutate(Subject = eval(parse(text=subjID)), comp = "", gender_code = eval(parse(text=genderVar)), PT_ELIG_IND_3 = eval(parse(text=ineligVar)), PARTIC_ENROL_DT_INT = eval(parse(text=enrolDtVar))) |>
       dplyr::select(Subject, comp, gender_code, PT_ELIG_IND_3, PARTIC_ENROL_DT_INT) |>
       dplyr::group_by(Subject) |>
-      dplyr::summarise(comp = comp[which(!is.na(comp))[1]], gender_code = gender_code[which(!is.na(gender_code))[1]], PT_ELIG_IND_3 = PT_ELIG_IND_3[which(!is.na(PT_ELIG_IND_3))[1]], PARTIC_ENROL_DT_INT = PARTIC_ENROL_DT_INT[which(!is.na(PARTIC_ENROL_DT_INT))[1]]) |>
+      dplyr::reframe(comp = comp[which(!is.na(comp))[1]], gender_code = gender_code[which(!is.na(gender_code))[1]], PT_ELIG_IND_3 = PT_ELIG_IND_3[which(!is.na(PT_ELIG_IND_3))[1]], PARTIC_ENROL_DT_INT = PARTIC_ENROL_DT_INT[which(!is.na(PARTIC_ENROL_DT_INT))[1]]) |>
       #### --------------------------------------------- ####
     dplyr::mutate(PARTIC_ENROL_DT_INT = toupper(format(as.Date(PARTIC_ENROL_DT_INT, tz = "UTC"), "%d%b%Y"))) |>
       dplyr::filter(!PT_ELIG_IND_3 %in% ineligVarText, !Subject %in% subjID_ineligText) |>
@@ -116,7 +116,7 @@ rm_ae_all_g3p <- function(comp=NULL,presDate,cutDate,boundDate=NULL,
     dplyr::mutate(Subject = eval(parse(text=subjID)), comp = eval(parse(text=comp)), gender_code = eval(parse(text=genderVar)), PT_ELIG_IND_3 = eval(parse(text=ineligVar)), PARTIC_ENROL_DT_INT = eval(parse(text=enrolDtVar))) |>
       dplyr::select(Subject, comp, gender_code, PT_ELIG_IND_3, PARTIC_ENROL_DT_INT) |>
       dplyr::group_by(Subject) |>
-      dplyr::summarise(comp = comp[which(!is.na(comp))[1]], gender_code = gender_code[which(!is.na(gender_code))[1]], PT_ELIG_IND_3 = PT_ELIG_IND_3[which(!is.na(PT_ELIG_IND_3))[1]], PARTIC_ENROL_DT_INT = PARTIC_ENROL_DT_INT[which(!is.na(PARTIC_ENROL_DT_INT))[1]]) |>
+      dplyr::reframe(comp = comp[which(!is.na(comp))[1]], gender_code = gender_code[which(!is.na(gender_code))[1]], PT_ELIG_IND_3 = PT_ELIG_IND_3[which(!is.na(PT_ELIG_IND_3))[1]], PARTIC_ENROL_DT_INT = PARTIC_ENROL_DT_INT[which(!is.na(PARTIC_ENROL_DT_INT))[1]]) |>
       #### --------------------------------------------- ####
     dplyr::mutate(PARTIC_ENROL_DT_INT = toupper(format(as.Date(PARTIC_ENROL_DT_INT, tz = "UTC"), "%d%b%Y"))) |>
       dplyr::filter(!PT_ELIG_IND_3 %in% ineligVarText, !Subject %in% subjID_ineligText) |>
@@ -163,7 +163,7 @@ rm_ae_all_g3p <- function(comp=NULL,presDate,cutDate,boundDate=NULL,
   # Get number of distinct subjects per group
   distinct_counts <- subjectsKeep_DF |>
     group_by(comp) |>
-    summarise(n_distinct_subjects = n_distinct(Subject)) |>
+    reframe(n_distinct_subjects = n_distinct(Subject)) |>
     pull(n_distinct_subjects)
   
   if (!is.null(numSubj)) {
@@ -202,6 +202,10 @@ rm_ae_all_g3p <- function(comp=NULL,presDate,cutDate,boundDate=NULL,
   first_row <- tab4[1, ];
   rest_sorted <- tab4[-1, ][order(-as.numeric(sapply(strsplit(tab4[-1, 2], " "), `[`, 1))), ];
   tab4  <- rbind(first_row, rest_sorted);  
+
+  subjAEtotals <- regmatches(colnames(tab4[1, ]), gregexpr("(?<=\\(n=)\\d+", colnames(tab4[1, ]), perl = TRUE));
+  subjAEtotals <- as.numeric(unlist(subjAEtotals));
+                                       
   
   # Remove all text in parentheses from character columns
   tab4[] <- lapply(tab4, function(x) {
@@ -223,7 +227,8 @@ rm_ae_all_g3p <- function(comp=NULL,presDate,cutDate,boundDate=NULL,
   tab4[, -1] <- lapply(tab4[, -1], as.numeric)
   
   # Append totals to column names
-  names(fr_tab4) <- c("Covariate", paste0(names(fr_tab4[-1]), " (n=", col_totals, ")")) 
+  #names(fr_tab4) <- c("Covariate", paste0(names(fr_tab4[-1]), " (n=", col_totals, ")")) 
+  names(fr_tab4) <- c("Covariate", paste0(names(fr_tab4[-1]), " (n=",subjAEtotals, " out of ", col_totals, ")")) 
   
   # Create a new dataframe with counts and percentages
   tab4_percent <- as.data.frame(mapply(function(col, total) {
