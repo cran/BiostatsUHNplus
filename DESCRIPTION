@@ -1,6 +1,6 @@
 Package: BiostatsUHNplus
 Title: Nested Data Summary, Adverse Events and REDCap
-Version: 1.0.4
+Version: 1.0.5
 Authors@R: c(
     person("Lisa", "Avery", , "lisa.avery@uhn.ca", role = "aut",
            comment = c(ORCID = "0000-0002-8431-5143")),
@@ -22,20 +22,20 @@ Description: Tools and code snippets for summarizing nested data, adverse events
 License: MIT + file LICENSE
 Depends: R (>= 4.2)
 Imports: afex, coda, cowplot, dplyr, forcats, ggh4x, ggplot2, ggpubr,
-        lifecycle, MCMCglmm, modeest, openxlsx, parallel, parallelly,
-        plyr, purrr, reportRmd, rlang, rstatix, stats, stringi,
-        stringr, tibble, utils
+        lifecycle, MCMCglmm, openxlsx, parallel, parallelly, plyr,
+        purrr, reportRmd, rlang, rstatix, stats, stringi, stringr,
+        tibble, utils
 Suggests: testthat (>= 3.0.0)
 Config/testthat/edition: 3
 Encoding: UTF-8
 LazyData: true
-RoxygenNote: 7.3.2
 Collate: 'data.R' 'globals.R' 'as_numeric_parse.R' 'covsum_nested.R'
         'dsmb_ccru.R' 'nice_mcmcglmm.R' 'nice_mcmcglmm_icc.R'
         'ae_timeline_plot.R' 'caterpillar_plot.R' 'redcap_data_out.R'
         'rm_ae_all_g3p.R' 'dsmb_ddp.R'
+Config/roxygen2/version: 8.0.0
 NeedsCompilation: no
-Packaged: 2026-01-30 16:42:42 UTC; t109810uhn
+Packaged: 2026-09-07 18:12:22 UTC; t109810uhn
 Author: Lisa Avery [aut] (ORCID: <https://orcid.org/0000-0002-8431-5143>),
   Zeynep Baskurt [aut],
   Osvaldo Espin-Garcia [aut],
@@ -50,4 +50,4 @@ Author: Lisa Avery [aut] (ORCID: <https://orcid.org/0000-0002-8431-5143>),
   Wei Xu [aut]
 Maintainer: Tyler Pittman <tyler.pittman@uhn.ca>
 Repository: CRAN
-Date/Publication: 2026-01-30 17:00:02 UTC
+Date/Publication: 2026-09-07 18:30:26 UTC
